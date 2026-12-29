@@ -6,6 +6,7 @@ from geneticpy.distributions import (
     ExponentialDistribution,
     GaussianDistribution,
     LogNormalDistribution,
+    PoissonDistribution,
     UniformDistribution,
 )
 from geneticpy.optimize_function import optimize
@@ -17,6 +18,7 @@ __all__ = [
     "ExponentialDistribution",
     "GaussianDistribution",
     "LogNormalDistribution",
+    "PoissonDistribution",
     "Population",
     "UniformDistribution",
     "optimize",

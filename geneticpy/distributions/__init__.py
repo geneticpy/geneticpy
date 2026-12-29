@@ -236,3 +236,50 @@ class LogNormalDistribution(DistributionBase):
         value = self.pull_value()
         value = self.constrain(value, low, high)
         return self.q_round(value)
+
+
+class PoissonDistribution(DistributionBase):
+    """
+    Poisson distribution for sampling non-negative integer event counts.
+
+    Parameters
+    ----------
+    lam : float, optional
+        Expected number of events occurring in a fixed-time interval (must be positive).
+    q : float | None, optional
+        Quantization step size.
+    low : float | None, optional
+        Lower bound constraint.
+    high : float | None, optional
+        Upper bound constraint.
+
+    Examples
+    --------
+    >>> dist = PoissonDistribution(lam=3.0, low=0, high=10)
+    >>> value = dist.pull_value()  # Returns non-negative value with Poisson distribution
+    """
+
+    def __init__(
+        self, lam: float = 1.0, q: float | None = None, low: float | None = None, high: float | None = None
+    ) -> None:
+        assert lam > 0
+        assert q is None or q > 0
+        assert low is None or high is None or (low < high)
+        assert high is None or high > 0
+        self.lam = lam
+        self.q = q
+        self.low = low
+        self.high = high
+
+    def pull_value(self) -> float:
+        """Pull a random value from the Poisson distribution."""
+        value: float = np.random.poisson(lam=self.lam, size=None)
+        value = self.constrain(value)
+        return self.q_round(value)
+
+    def pull_constrained_value(self, low: float, high: float) -> float:
+        """Pull a value from Poisson distribution constrained to bounds."""
+        low, high = min(low, high), max(low, high)
+        value = self.pull_value()
+        value = self.constrain(value, low, high)
+        return self.q_round(value)
