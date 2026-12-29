@@ -5,6 +5,7 @@ from geneticpy.distributions import (
     ExponentialDistribution,
     GaussianDistribution,
     LogNormalDistribution,
+    PoissonDistribution,
     UniformDistribution,
 )
 
@@ -201,6 +202,47 @@ class TestLogNormalDistribution:
         assert 0.8 <= value <= 0.81
 
 
+class TestPoissonDistribution:
+    def test_poisson_distribution_zero_lam(self) -> None:
+        with pytest.raises(AssertionError):
+            PoissonDistribution(lam=0)
+
+    def test_poisson_distribution_negative_lam(self) -> None:
+        with pytest.raises(AssertionError):
+            PoissonDistribution(lam=-1)
+
+    def test_poisson_distribution_low_less_than_high(self) -> None:
+        with pytest.raises(AssertionError):
+            PoissonDistribution(1, low=2, high=1)
+
+    def test_poisson_distribution_valid_low_and_high(self) -> None:
+        dist = PoissonDistribution(5, low=2, high=8)
+        value = dist.pull_value()
+        assert 2 <= value <= 8
+
+    def test_poisson_distribution_valid_q(self) -> None:
+        dist = PoissonDistribution(10, q=2)
+        value = dist.pull_value()
+        assert isinstance(value, int)
+        assert value % 2 == 0
+
+    def test_poisson_distribution(self) -> None:
+        dist = PoissonDistribution(lam=3.0)
+        value = dist.pull_value()
+        assert isinstance(value, int)
+        assert value >= 0
+
+    def test_poisson_distribution_constrained(self) -> None:
+        dist = PoissonDistribution(lam=25, high=5)
+        value = dist.pull_value()
+        assert value <= 5
+
+    def test_poisson_distribution_pull_constrained(self) -> None:
+        dist = PoissonDistribution(lam=3)
+        value = dist.pull_constrained_value(2, 4)
+        assert 2 <= value <= 4
+
+
 class TestConstrainedValueReversedBounds:
     """Breeding passes parent values in arbitrary order, so low > high must be handled."""
 
@@ -210,6 +252,7 @@ class TestConstrainedValueReversedBounds:
             GaussianDistribution(mean=0, standard_deviation=1),
             ExponentialDistribution(scale=2),
             LogNormalDistribution(mean=0, sigma=1),
+            PoissonDistribution(lam=2),
         ],
     )
     def test_pull_constrained_value_reversed_bounds(self, dist: DistributionBase) -> None:
